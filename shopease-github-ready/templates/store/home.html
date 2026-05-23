@@ -1,0 +1,160 @@
+{% extends "store/base.html" %}
+{% load currency %}
+
+{% block title %}Products | ShopEase{% endblock %}
+
+{% block content %}
+<section class="shop-header">
+    <div class="container">
+        <div class="row align-items-end gy-3">
+            <div class="col-lg-7">
+                <p class="section-kicker mb-2">ShopEase Marketplace</p>
+                <h1 class="page-title mb-2">Deals on everyday essentials</h1>
+                <p class="text-muted mb-0">Browse 100+ useful products across phones, groceries, cleaning, baby care, pet care, fashion, appliances, and more.</p>
+                <div class="hero-actions mt-4">
+                    <a href="#products" class="btn btn-primary">
+                        <i class="bi bi-bag-heart me-1"></i> Shop deals
+                    </a>
+                    <a href="{% url 'cart_detail' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-cart3 me-1"></i> View cart
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <form method="get" action="{% url 'home' %}" class="search-panel">
+                    <div class="input-group">
+                        <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search by name, category, or description">
+                        {% if selected_category_slug %}
+                            <input type="hidden" name="category" value="{{ selected_category_slug }}">
+                        {% endif %}
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search me-1"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="marketplace-bar mt-4">
+            <div><i class="bi bi-truck"></i> Fast delivery</div>
+            <div><i class="bi bi-shield-check"></i> Secure checkout</div>
+            <div><i class="bi bi-arrow-repeat"></i> Easy returns</div>
+            <div><i class="bi bi-tags"></i> Daily deals</div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4" id="products">
+    <div class="container">
+        <div class="category-strip mb-4">
+            <a class="category-chip {% if not selected_category_slug %}active{% endif %}" href="{% url 'home' %}{% if query %}?q={{ query|urlencode }}{% endif %}">All</a>
+            {% for category in categories %}
+                <a class="category-chip {% if selected_category_slug == category.slug %}active{% endif %}" href="{% url 'home' %}?category={{ category.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}">
+                    {{ category.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if query or selected_category %}
+            <div class="filter-summary mb-4">
+                Showing results{% if query %} for <strong>"{{ query }}"</strong>{% endif %}{% if selected_category %} in <strong>{{ selected_category.name }}</strong>{% endif %}.
+                <a href="{% url 'home' %}" class="ms-2">Clear filters</a>
+            </div>
+        {% endif %}
+
+        {% if products %}
+            <div class="row g-4">
+                {% for product in products %}
+                    <div class="col-sm-6 col-lg-3">
+                        <article class="card product-card h-100">
+                            <a href="{{ product.get_absolute_url }}" class="product-image-wrap">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="product-image product-image-fallback">{{ product.name|first|upper }}</div>
+                                {% endif %}
+                                {% if product.is_featured %}
+                                    <span class="deal-ribbon">Top deal</span>
+                                {% endif %}
+                            </a>
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <span class="badge text-bg-light">{{ product.category.name|default:"Uncategorized" }}</span>
+                                    {% if product.is_in_stock %}
+                                        <span class="stock-badge in-stock">In stock</span>
+                                    {% else %}
+                                        <span class="stock-badge out-stock">Sold out</span>
+                                    {% endif %}
+                                </div>
+                                {% if product.brand %}
+                                    <p class="brand-name mb-1">{{ product.brand }}</p>
+                                {% endif %}
+                                <h2 class="product-title h6">
+                                    <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                                </h2>
+                                <div class="rating-line mb-2">
+                                    <span class="rating-pill"><i class="bi bi-star-fill"></i> {{ product.rating }}</span>
+                                    <span class="text-muted small">({{ product.review_count }} ratings)</span>
+                                </div>
+                                <p class="product-description text-muted">{{ product.description|truncatewords:14 }}</p>
+                                <div class="mt-auto">
+                                    <div class="price-stack mb-2">
+                                        <span class="price">{{ product.price|inr }}</span>
+                                        {% if product.original_price %}
+                                            <span class="mrp">{{ product.original_price|inr }}</span>
+                                        {% endif %}
+                                        {% if product.discount_percent %}
+                                            <span class="discount">{{ product.discount_percent }}% off</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="delivery-line mb-3">
+                                        <i class="bi bi-lightning-charge-fill"></i> {{ product.delivery_label }}
+                                    </div>
+                                    <form method="post" action="{% url 'add_to_cart' product.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="1">
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button class="btn btn-primary w-100" type="submit" {% if not product.is_in_stock %}disabled{% endif %}>
+                                            <i class="bi bi-cart-plus me-1"></i> Add to cart
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="mt-5" aria-label="Product pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        {% for page_number in page_obj.paginator.page_range %}
+                            <li class="page-item {% if page_number == page_obj.number %}active{% endif %}">
+                                <a class="page-link" href="?page={{ page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}">{{ page_number }}</a>
+                            </li>
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category_slug %}&category={{ selected_category_slug }}{% endif %}">Next</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-search"></i>
+                <h2>No products found</h2>
+                <p>Try a different search term or clear the selected category.</p>
+                <a href="{% url 'home' %}" class="btn btn-primary">View all products</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

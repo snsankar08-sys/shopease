@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: shopease-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shopease
+      POSTGRES_USER: shopease
+      POSTGRES_PASSWORD: shopease
+    ports:
+      - "5432:5432"
+    volumes:
+      - shopease_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  shopease_postgres_data:

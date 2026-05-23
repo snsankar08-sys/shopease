@@ -1,0 +1,20 @@
+ShopEase GitHub Upload Folder
+
+Upload this folder to GitHub instead of the original development folder.
+
+This clean copy excludes:
+- .venv and .venv.venv dependency folders
+- db.sqlite3 local database
+- downloaded product image files
+- Python cache files
+
+After cloning/downloading from GitHub, run:
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_products --fresh
+python manage.py create_demo_accounts
+python manage.py runserver
+
+The seed command recreates the product catalog and product images.

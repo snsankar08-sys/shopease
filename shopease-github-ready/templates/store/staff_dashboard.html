@@ -1,0 +1,93 @@
+{% extends "store/base.html" %}
+{% load currency %}
+
+{% block title %}Admin Dashboard | ShopEase{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <p class="section-kicker mb-2">Admin area</p>
+                <h1 class="page-title mb-0">Store dashboard</h1>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'product_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Add product
+                </a>
+                <a href="{% url 'manage_orders' %}" class="btn btn-outline-primary">Manage orders</a>
+            </div>
+        </div>
+
+        <div class="dashboard-grid mb-4">
+            <div class="metric-card">
+                <span>Products</span>
+                <strong>{{ stats.products }}</strong>
+            </div>
+            <div class="metric-card">
+                <span>Orders</span>
+                <strong>{{ stats.orders }}</strong>
+            </div>
+            <div class="metric-card">
+                <span>Customers</span>
+                <strong>{{ stats.users }}</strong>
+            </div>
+            <div class="metric-card">
+                <span>Revenue</span>
+                <strong>{{ stats.revenue|inr }}</strong>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="summary-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">Recent orders</h2>
+                        <a href="{% url 'manage_orders' %}">View all</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                    <tr>
+                                        <td><a href="{% url 'order_detail' order.id %}">#{{ order.id }}</a></td>
+                                        <td>{{ order.full_name }}</td>
+                                        <td><span class="badge text-bg-light">{{ order.get_status_display }}</span></td>
+                                        <td class="text-end">{{ order.total_amount|inr }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="4" class="text-muted">No orders yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="summary-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">Low stock</h2>
+                        <a href="{% url 'manage_products' %}">Manage products</a>
+                    </div>
+                    {% for product in low_stock_products %}
+                        <div class="summary-row">
+                            <span>{{ product.name }}</span>
+                            <strong>{{ product.stock }} left</strong>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No low-stock products.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

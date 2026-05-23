@@ -1,0 +1,83 @@
+{% extends "store/base.html" %}
+{% load currency %}
+
+{% block title %}Checkout | ShopEase{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <p class="section-kicker mb-2">Secure checkout</p>
+        <h1 class="page-title mb-4">Delivery details</h1>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <form method="post" class="checkout-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.full_name.id_for_label }}">Full name</label>
+                            {{ form.full_name }}
+                            {{ form.full_name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                            {{ form.phone }}
+                            {{ form.phone.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.postal_code.id_for_label }}">Postal code</label>
+                            {{ form.postal_code }}
+                            {{ form.postal_code.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.address.id_for_label }}">Address</label>
+                            {{ form.address }}
+                            {{ form.address.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.city.id_for_label }}">City</label>
+                            {{ form.city }}
+                            {{ form.city.errors }}
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-lg mt-4" type="submit">
+                        <i class="bi bi-bag-check me-2"></i> Place order
+                    </button>
+                </form>
+            </div>
+            <div class="col-lg-5">
+                <div class="summary-card">
+                    <h2 class="h5">Your items</h2>
+                    {% for item in cart %}
+                        <div class="checkout-item">
+                            <div>
+                                <strong>{{ item.product.name }}</strong>
+                                <div class="text-muted small">Qty {{ item.quantity }} x {{ item.product.price|inr }}</div>
+                            </div>
+                            <span>{{ item.total_price|inr }}</span>
+                        </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <strong>{{ cart.get_total_price|inr }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

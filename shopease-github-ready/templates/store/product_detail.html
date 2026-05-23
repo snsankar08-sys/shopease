@@ -1,0 +1,133 @@
+{% extends "store/base.html" %}
+{% load currency %}
+
+{% block title %}{{ product.name }} | ShopEase{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Products</a></li>
+                {% if product.category %}
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'home' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+                    </li>
+                {% endif %}
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-6">
+                <div class="detail-image-frame">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="detail-image">
+                    {% else %}
+                        <div class="detail-image detail-image-fallback">{{ product.name|first|upper }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="product-detail-panel">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge text-bg-light">{{ product.category.name|default:"Uncategorized" }}</span>
+                        {% if product.is_featured %}
+                            <span class="badge text-bg-warning">Top deal</span>
+                        {% endif %}
+                    </div>
+                    {% if product.brand %}
+                        <p class="brand-name mb-1">{{ product.brand }}</p>
+                    {% endif %}
+                    <h1 class="detail-title">{{ product.name }}</h1>
+                    <div class="detail-rating mb-3">
+                        <span class="rating-pill"><i class="bi bi-star-fill"></i> {{ product.rating }}</span>
+                        <span class="text-muted">{{ product.review_count }} ratings</span>
+                    </div>
+
+                    <div class="detail-price-row">
+                        <p class="detail-price mb-0">{{ product.price|inr }}</p>
+                        {% if product.original_price %}
+                            <span class="detail-mrp">{{ product.original_price|inr }}</span>
+                        {% endif %}
+                        {% if product.discount_percent %}
+                            <span class="detail-discount">{{ product.discount_percent }}% off</span>
+                        {% endif %}
+                    </div>
+
+                    {% if product.is_in_stock %}
+                        <p class="stock-line text-success"><i class="bi bi-check-circle me-1"></i> {{ product.stock }} available</p>
+                    {% else %}
+                        <p class="stock-line text-danger"><i class="bi bi-x-circle me-1"></i> Currently out of stock</p>
+                    {% endif %}
+
+                    <div class="detail-description">
+                        {{ product.description|linebreaks }}
+                    </div>
+
+                    <div class="offer-grid mb-4">
+                        <div><i class="bi bi-truck"></i><span>{{ product.delivery_label }}</span></div>
+                        <div><i class="bi bi-shield-check"></i><span>Secure payment</span></div>
+                        <div><i class="bi bi-arrow-repeat"></i><span>7-day replacement</span></div>
+                    </div>
+
+                    <form method="post" action="{% url 'add_to_cart' product.id %}" class="detail-cart-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <label class="form-label" for="quantity">Quantity</label>
+                        <div class="quantity-control mb-3">
+                            <button class="btn btn-outline-secondary" type="button" data-quantity-action="decrease" aria-label="Decrease quantity">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input id="quantity" class="form-control" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" {% if not product.is_in_stock %}disabled{% endif %}>
+                            <button class="btn btn-outline-secondary" type="button" data-quantity-action="increase" aria-label="Increase quantity">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary btn-lg" type="submit" {% if not product.is_in_stock %}disabled{% endif %}>
+                            <i class="bi bi-cart-plus me-2"></i>Add to cart
+                        </button>
+                        <a href="{% url 'cart_detail' %}" class="btn btn-outline-primary btn-lg ms-sm-2 mt-2 mt-sm-0">
+                            <i class="bi bi-bag-check me-2"></i>Go to cart
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if related_products %}
+            <div class="related-products mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h4 mb-0">Related products</h2>
+                    <a href="{% url 'home' %}?category={{ product.category.slug }}" class="link-primary">View category</a>
+                </div>
+                <div class="row g-4">
+                    {% for related in related_products %}
+                        <div class="col-sm-6 col-lg-3">
+                            <article class="card product-card h-100">
+                                <a href="{{ related.get_absolute_url }}" class="product-image-wrap">
+                                    {% if related.image %}
+                                        <img src="{{ related.image.url }}" class="card-img-top product-image" alt="{{ related.name }}">
+                                    {% else %}
+                                        <div class="product-image product-image-fallback">{{ related.name|first|upper }}</div>
+                                    {% endif %}
+                                </a>
+                                <div class="card-body">
+                                    {% if related.brand %}
+                                        <p class="brand-name mb-1">{{ related.brand }}</p>
+                                    {% endif %}
+                                    <h3 class="product-title h6"><a href="{{ related.get_absolute_url }}">{{ related.name }}</a></h3>
+                                    <div class="rating-line mb-2">
+                                        <span class="rating-pill"><i class="bi bi-star-fill"></i> {{ related.rating }}</span>
+                                    </div>
+                                    <p class="price mb-0">{{ related.price|inr }}</p>
+                                </div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "store/base.html" %}
+{% load currency %}
+
+{% block title %}Manage Orders | ShopEase{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <p class="section-kicker mb-2">Admin area</p>
+                <h1 class="page-title mb-0">Order management</h1>
+            </div>
+            <a href="{% url 'staff_dashboard' %}" class="btn btn-outline-primary">Dashboard</a>
+        </div>
+
+        <div class="category-strip mb-4">
+            <a class="category-chip {% if not status %}active{% endif %}" href="{% url 'manage_orders' %}">All</a>
+            {% for value, label in status_choices %}
+                <a class="category-chip {% if status == value %}active{% endif %}" href="{% url 'manage_orders' %}?status={{ value }}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="order-list">
+            {% for order in orders %}
+                <article class="order-card">
+                    <div class="order-card-header">
+                        <div>
+                            <h2 class="h5 mb-1">Order #{{ order.id }}</h2>
+                            <p class="text-muted mb-0">{{ order.full_name }} · {{ order.created_at|date:"M d, Y" }}</p>
+                        </div>
+                        <div class="text-md-end">
+                            <p class="fw-bold mb-2">{{ order.total_amount|inr }}</p>
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                    </div>
+
+                    <div class="p-3">
+                        <form method="post" action="{% url 'order_status_update' order.id %}" class="row g-2 align-items-end">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <div class="col-md-8">
+                                <label class="form-label" for="status-{{ order.id }}">Status</label>
+                                <select id="status-{{ order.id }}" class="form-control" name="status">
+                                    {% for value, label in status_choices %}
+                                        <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-primary w-100" type="submit">Update status</button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <i class="bi bi-receipt"></i>
+                    <h2>No orders found</h2>
+                    <p>Orders will appear here after customers checkout.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
